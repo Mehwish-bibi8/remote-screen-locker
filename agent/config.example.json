@@ -1,0 +1,4 @@
+{
+  "device_id": "PASTE_YOUR_FIRESTORE_DEVICE_DOCUMENT_ID_HERE",
+  "service_account_path": "serviceAccountKey.json"
+}

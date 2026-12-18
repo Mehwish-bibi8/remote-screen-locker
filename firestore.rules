@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Baseline rules for Remote Screen Locker.
+// 1. Replace YOUR_FIREBASE_UID with your own user UID
+//    (Firebase Console -> Authentication -> Users -> "User UID").
+// 2. Firebase Console -> Firestore Database -> Rules -> paste -> Publish.
+//
+// The Python agent uses the Admin SDK, which bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.uid in ['VD0dQ83oJSdTQ40BwABq6eXLBAG3','neccmPn3hmRin24QzdtV2DNkvpe2','skWsTxvynVPUNcgewxa9ApVU6wb2','TUUxdxQCLlTDzI9OS47mIlU7mf12','Xzmxc2vmFFYgYNwPtmsIIyHVhFA2','lch6kwCZikeJ9LmwMrpWNPonekQ2','nlFuBsCY4ebEdxJbEltyC73VDGy1','ckUFJccJj4Xxp3vqKvdNT6Vk4OX2','tFGbYUg2KRf3EcaskiQHkFsTRlw2'];
+    }
+
+    // Each user can read/write only their own profile document
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Only allow-listed admins can manage devices
+    match /Devices/{deviceId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Admins can create and read commands; they can't be edited from the client
+    match /commands/{commandId} {
+      allow create, read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Events written by the agent (Admin SDK); admins can only read them
+    match /activity/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Messages sent from the Contact screen
+    match /messages/{messageId} {
+      allow create: if request.auth != null;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
